@@ -1,23 +1,25 @@
-/* Feuille de style de départ : le projet évalue React, pas le CSS.
-   Tu peux l'utiliser telle quelle, la modifier, ou demander à une IA de réécrire tout le CSS
-   et de placer les classes (className) dans ton JSX : c'est la seule aide complète autorisée. */
-/* ===== Variables & base ===== */
-/* ===== Variables & base ===== */
-/* ===== Variables & base ===== */
-/* ===== Variables & base ===== */
+/* ==========================================================
+   Teranga Blog : feuille de style finale
+   Palette du logo : bleu nuit + orange
+   Les sélecteurs couvrent tes classNames actuels et les
+   éléments HTML des pages, pour fonctionner même si certains
+   composants n'ont pas de classe.
+   ========================================================== */
+
 :root {
-  --bg: #0f172a;
-  --surface: #1e293b;
-  --surface-elevated: #273549;
-  --text: #f8fafc;
-  --text-muted: #94a3b8;
-  --accent: #f59e0b;
-  --accent-hover: #d97706;
-  --border: #334155;
-  --error-bg: #450a0a;
-  --error-border: #ef4444;
-  --error-text: #fecaca;
-  --radius: 10px;
+  --nuit: #16233f;
+  --nuit-doux: #2a3a5e;
+  --orange: #e4572e;
+  --orange-fonce: #c24420;
+  --fond: #f5f6fa;
+  --carte: #ffffff;
+  --texte: #1c2333;
+  --texte-doux: #5a6479;
+  --bordure: #dde1ea;
+  --erreur: #b3261e;
+  --erreur-fond: #fdecea;
+  --rayon: 10px;
+  --largeur: 1000px;
 }
 
 *,
@@ -26,147 +28,439 @@
   box-sizing: border-box;
 }
 
-body {
-  margin: 0;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background-color: var(--bg);
-  color: var(--text);
-  line-height: 1.5;
+html {
+  scroll-behavior: smooth;
 }
 
-/* ===== Layout & Navigation ===== */
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--texte);
+  background: var(--fond);
+}
+
+img {
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  color: var(--nuit);
+}
+
+h1 {
+  font-size: 2rem;
+  margin: 0 0 1.25rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+a {
+  color: var(--orange-fonce);
+}
+
+:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
+/* ---------- Mise en page générale ---------- */
+
 .layout-principal {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
+.layout-principal__contenu {
+  width: 100%;
+  max-width: var(--largeur);
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+  flex: 1;
+}
+
+/* ---------- Barre de navigation ---------- */
+
 .layout-principal__header {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.85rem 1.5rem;
-  background-color: var(--surface);
-  border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 10;
+  flex-wrap: wrap;
+  padding: 0.75rem 1.25rem;
+  background: var(--nuit);
+  border-bottom: 4px solid var(--orange);
 }
 
 .layout-principal__brand {
   display: inline-flex;
-  align-items: center;
-  text-decoration: none;
+  background: #fff;
+  border-radius: 6px;
+  padding: 0.25rem 0.6rem;
 }
 
 .layout-principal__logo {
-  height: 44px;
-  width: auto;
-  object-fit: contain;
   display: block;
+  height: 36px;
+  width: auto;
 }
 
 .layout-principal__nav {
   display: flex;
+  gap: 0.25rem;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
 }
 
 .layout-principal__nav a {
-  color: var(--text-muted);
+  color: #dfe5f3;
   text-decoration: none;
-  font-weight: 500;
-  padding: 0.45rem 0.85rem;
-  border-radius: 8px;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  font-weight: 600;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  transition: background 0.15s ease;
 }
 
 .layout-principal__nav a:hover {
-  color: var(--text);
-  background-color: var(--surface-elevated);
+  background: var(--nuit-doux);
 }
 
+/* NavLink ajoute la classe "active" au lien de la page courante */
 .layout-principal__nav a.active {
-  color: #0f172a;
-  background-color: var(--accent);
+  background: var(--orange);
+  color: #fff;
 }
 
-.layout-principal__contenu {
-  flex: 1;
-  width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 2rem 1.25rem;
+/* ---------- Listes et cartes d'articles ---------- */
+
+.liste-articles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
 }
 
-/* ===== Barre de recherche ===== */
-.barre-recherche {
+.liste-articles__vide {
+  color: var(--texte-doux);
+  padding: 1.5rem;
+  background: var(--carte);
+  border: 1px dashed var(--bordure);
+  border-radius: var(--rayon);
+}
+
+.article-card {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
   gap: 0.75rem;
-  margin-bottom: 1.75rem;
-  padding: 1rem;
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-left: 5px solid var(--nuit);
+  border-radius: var(--rayon);
+  padding: 1.1rem 1.25rem;
 }
 
-.barre-recherche__label {
+.article-card__entete {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.article-card__titre {
+  margin: 0;
+  font-size: 1.1rem;
+  text-transform: capitalize;
+}
+
+.article-card__titre a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.article-card__titre a:hover {
+  color: var(--orange-fonce);
+  text-decoration: underline;
+}
+
+.article-card__extrait {
+  margin: 0;
+  color: var(--texte-doux);
+}
+
+.article-card__favori {
+  align-self: flex-start;
+  font: inherit;
   font-weight: 600;
-  color: var(--text);
+  cursor: pointer;
+  color: var(--nuit);
+  background: transparent;
+  border: 2px solid var(--nuit);
+  border-radius: 999px;
+  padding: 0.25rem 0.9rem;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
-.barre-recherche__input {
-  flex: 1;
-  min-width: 220px;
-  padding: 0.6rem 0.85rem;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background-color: var(--bg);
-  color: var(--text);
+.article-card__favori:hover {
+  background: var(--nuit);
+  color: #fff;
+}
+
+.article-card__favori.is-favori {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #fff;
+}
+
+/* ---------- Pages Accueil, Articles, Favoris ---------- */
+
+.accueil__titre,
+.favoris-page__titre {
+  margin-top: 0;
+}
+
+.accueil__compteur {
+  color: var(--texte-doux);
+}
+
+.favoris-page__vide {
+  background: var(--carte);
+  border: 1px dashed var(--bordure);
+  border-radius: var(--rayon);
+  padding: 1.5rem;
+}
+
+.favoris-page__lien {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+
+/* ---------- Champs de formulaire (recherche + commentaires) ---------- */
+
+.page-articles label,
+.article-detail label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+  color: var(--nuit);
+}
+
+.page-articles input,
+.article-detail input,
+.article-detail textarea {
+  font: inherit;
+  font-weight: 400;
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border: 2px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: #fff;
+  color: var(--texte);
+}
+
+.page-articles input:focus,
+.article-detail input:focus,
+.article-detail textarea:focus {
+  border-color: var(--orange);
+  outline: none;
+}
+
+.article-detail textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+/* Barre de recherche : label et champ sur une colonne, largeur limitée */
+.page-articles > :first-child {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 440px;
+  margin-bottom: 1.5rem;
+}
+
+/* ---------- Détail d'un article ---------- */
+
+.article-detail {
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 1.75rem;
+}
+
+.article-detail > h2 {
+  font-size: 1.6rem;
+  margin-top: 0;
+  text-transform: capitalize;
+}
+
+.article-detail__contenu {
+  max-width: 70ch;
+}
+
+.article-detail__commentaires {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid var(--bordure);
+}
+
+/* Formulaire de commentaire */
+.article-detail__commentaires form {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 560px;
+  margin-bottom: 1.75rem;
+}
+
+.article-detail__commentaires form button {
+  justify-self: start;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  color: #fff;
+  background: var(--nuit);
+  border: 0;
+  border-radius: 999px;
+  padding: 0.6rem 1.4rem;
+}
+
+.article-detail__commentaires form button:hover {
+  background: var(--orange);
+}
+
+/* Messages d'erreur de validation (paragraphe ou texte d'alerte) */
+.article-detail__commentaires form p,
+.article-detail__commentaires [role="alert"] {
+  margin: 0;
+  color: var(--erreur);
   font-size: 0.95rem;
 }
 
-.barre-recherche__input:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+/* Liste de commentaires */
+.article-detail__commentaires ul,
+.article-detail__commentaires ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
 }
 
-.barre-recherche__effacer {
-  padding: 0.55rem 0.9rem;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background-color: var(--surface-elevated);
-  color: var(--text);
-  cursor: pointer;
+.article-detail__commentaires li {
+  background: var(--fond);
+  border-left: 4px solid var(--orange);
+  border-radius: 0 var(--rayon) var(--rayon) 0;
+  padding: 0.8rem 1rem;
 }
 
-.barre-recherche__effacer:hover {
-  background-color: var(--border);
+.article-detail__commentaires li strong,
+.article-detail__commentaires li h4 {
+  display: block;
+  margin: 0;
+  color: var(--nuit);
 }
 
-/* ===== États de requête ===== */
+.article-detail__commentaires li small,
+.article-detail__commentaires li em {
+  color: var(--texte-doux);
+}
+
+.article-detail__commentaires li p {
+  margin: 0.4rem 0 0;
+}
+
+/* ---------- Chargement et erreurs (EtatRequete) ---------- */
+
 .etat-requete {
-  padding: 1.25rem;
-  border-radius: var(--radius);
-  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  border-radius: var(--rayon);
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  color: var(--texte-doux);
 }
 
-.etat-requete--chargement {
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
+.etat-requete--erreur,
+.etat-requete--error {
+  background: var(--erreur-fond);
+  border-color: var(--erreur);
+  color: var(--erreur);
+  font-weight: 600;
 }
 
-.etat-requete--erreur {
-  background-color: var(--error-bg);
-  border: 1px solid var(--error-border);
-  color: var(--error-text);
-  font-weight: 500;
+/* ---------- Auteurs ---------- */
+
+.page-auteurs ul,
+.page-auteur ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
 }
 
-.liste-articles__vide,
+.page-auteurs li {
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-top: 4px solid var(--orange);
+  border-radius: var(--rayon);
+  padding: 1rem 1.25rem;
+}
+
+.page-auteurs li a {
+  font-weight: 600;
+}
+
+/* ---------- Page 404 ---------- */
+
+.introuvable,
+.page-introuvable {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+
+.introuvable h1,
+.page-introuvable h1 {
+  font-size: 3rem;
+  color: var(--orange);
+}
+
+/* ---------- Version mobile ---------- */
+
+@media (max-width: 640px) {
+  h1 {
+    font-size: 1.6rem;
+  }
+
+  .layout-principal__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .layout-principal__nav a {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.95rem;
+  }
+
+  .layout-principal__contenu {
+    padding: 1.25rem 1rem 3rem;
+  }
+
+  .article-detail {
+    padding: 1.1rem;
+  }
+
+  .liste-articles {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
