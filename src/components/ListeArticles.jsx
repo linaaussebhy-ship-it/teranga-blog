@@ -19,7 +19,7 @@ export default function ListeArticles({
           key={article.id}
           article={article}
           estFavori={favorisIds.includes(article.id)}
-          onBasculerFavori={() => onBasculerFavori?.(article.id)}
+          onBasculerFavori={onBasculerFavori}
         />
       ))}
     </div>

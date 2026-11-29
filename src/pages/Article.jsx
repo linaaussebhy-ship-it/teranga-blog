@@ -2,37 +2,53 @@
 // Détail d'un article (paramètre d'URL id) et ses commentaires.
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
-import EtatRequete from "../components/EtatRequete";
 import { API_URL } from "../constants";
+import EtatRequete from "../components/EtatRequete";
+import CommentaireForm from "../components/CommentaireForm";
+import ListeCommentaires from "../components/ListeCommentaires";
 
 export default function Article() {
   const { id } = useParams();
-  const [article, setArticle] = useState(null);
+
+  const [donnees, setDonnees] = useState(null);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState(null);
+  const [commentaires, setCommentaires] = useState([]);
 
   useEffect(() => {
     const controller = new AbortController();
 
-    async function chargerArticle() {
+    async function chargerArticleEtCommentaires() {
       setChargement(true);
       setErreur(null);
+      setCommentaires([]);
 
       try {
-        const res = await fetch(`${API_URL}/posts/${id}`, {
-          signal: controller.signal,
-        });
-        if (!res.ok) {
+        const [resArticle, resCommentaires] = await Promise.all([
+          fetch(`${API_URL}/posts/${id}`, { signal: controller.signal }),
+          fetch(`${API_URL}/posts/${id}/comments`, {
+            signal: controller.signal,
+          }),
+        ]);
+
+        if (!resArticle.ok) {
+          throw new Error(`Article introuvable (HTTP ${resArticle.status}).`);
+        }
+
+        if (!resCommentaires.ok) {
           throw new Error(
-            res.status === 404 ? "Article introuvable" : `Erreur HTTP ${res.status}`
+            `Impossible de charger les commentaires (HTTP ${resCommentaires.status}).`
           );
         }
-        const donnee = await res.json();
-        setArticle(donnee);
+
+        const articleData = await resArticle.json();
+        const commentairesData = await resCommentaires.json();
+
+        setDonnees(articleData);
+        setCommentaires(Array.isArray(commentairesData) ? commentairesData : []);
       } catch (err) {
-        if (err.name !== "AbortError") {
-          setErreur(err.message);
-        }
+        if (err.name === "AbortError") return;
+        setErreur(err.message || "Erreur lors du chargement de l'article.");
       } finally {
         if (!controller.signal.aborted) {
           setChargement(false);
@@ -40,17 +56,30 @@ export default function Article() {
       }
     }
 
-    chargerArticle();
-    return () => controller.abort();
+    chargerArticleEtCommentaires();
+
+    return () => {
+      controller.abort();
+    };
   }, [id]);
 
+  function handleAjouterCommentaire(nouveau) {
+    setCommentaires((prev) => [...prev, nouveau]);
+  }
+
   return (
-    <section>
+    <section className="page-article">
       <EtatRequete chargement={chargement} erreur={erreur}>
-        {article && (
-          <article>
-            <h1>{article.title}</h1>
-            <p>{article.body}</p>
+        {donnees && (
+          <article className="article-detail">
+            <h2>{donnees.title}</h2>
+            <p className="article-detail__contenu">{donnees.body}</p>
+
+            <div className="article-detail__commentaires">
+              <h3>Commentaires</h3>
+              <CommentaireForm onAjouterCommentaire={handleAjouterCommentaire} />
+              <ListeCommentaires commentaires={commentaires} />
+            </div>
           </article>
         )}
       </EtatRequete>

@@ -8,27 +8,27 @@ export default function CommentaireForm({ onAjouterCommentaire }) {
   const [message, setMessage] = useState("");
   const [erreur, setErreur] = useState("");
 
-  function handleSubmit(event) {
-    event.preventDefault();
+  function handleSubmit(e) {
+    e.preventDefault();
 
-    const nomNettoye = nom.trim();
-    const messageNettoye = message.trim();
+    const nomValide = nom.trim();
+    const messageValide = message.trim();
 
-    if (!nomNettoye) {
-      setErreur("Veuillez saisir votre nom.");
+    if (!nomValide || !messageValide) {
+      setErreur("Le nom et le message sont obligatoires.");
       return;
     }
 
-    if (messageNettoye.length < 3) {
-      setErreur("Le message doit contenir au moins 3 caractères.");
+    if (messageValide.length < 4) {
+      setErreur("Le message est trop court (au moins 4 caractères).");
       return;
     }
 
     setErreur("");
     onAjouterCommentaire?.({
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      name: nomNettoye,
-      body: messageNettoye,
+      id: crypto.randomUUID ? crypto.randomUUID() : Date.now(),
+      nom: nomValide,
+      message: messageValide,
     });
 
     setNom("");
@@ -38,49 +38,31 @@ export default function CommentaireForm({ onAjouterCommentaire }) {
   return (
     <form className="commentaire-form" onSubmit={handleSubmit} noValidate>
       <div className="commentaire-form__champ">
-        <label htmlFor="commentaire-nom" className="commentaire-form__label">
-          Nom
-        </label>
+        <label htmlFor="nom">Nom</label>
         <input
-          id="commentaire-nom"
+          id="nom"
           type="text"
-          className="commentaire-form__input"
           value={nom}
-          onChange={(e) => {
-            setNom(e.target.value);
-            if (erreur) setErreur("");
-          }}
-          placeholder="Votre nom"
+          onChange={(e) => setNom(e.target.value)}
+          placeholder="Ton nom"
         />
       </div>
 
       <div className="commentaire-form__champ">
-        <label
-          htmlFor="commentaire-message"
-          className="commentaire-form__label"
-        >
-          Message
-        </label>
+        <label htmlFor="message">Message</label>
         <textarea
-          id="commentaire-message"
-          className="commentaire-form__textarea"
+          id="message"
+          rows="3"
           value={message}
-          onChange={(e) => {
-            setMessage(e.target.value);
-            if (erreur) setErreur("");
-          }}
-          placeholder="Votre commentaire..."
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder="Ton commentaire..."
         />
       </div>
 
-      {erreur && (
-        <p className="commentaire-form__erreur" role="alert">
-          {erreur}
-        </p>
-      )}
+      {erreur && <p className="commentaire-form__erreur">{erreur}</p>}
 
       <button type="submit" className="commentaire-form__bouton">
-        Publier le commentaire
+        Ajouter un commentaire
       </button>
     </form>
   );

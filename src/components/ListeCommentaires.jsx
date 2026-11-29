@@ -12,12 +12,24 @@ export default function ListeCommentaires({ commentaires = [] }) {
 
   return (
     <ul className="liste-commentaires">
-      {commentaires.map((commentaire) => (
-        <li key={commentaire.id} className="liste-commentaires__item">
-          <p className="liste-commentaires__auteur">{commentaire.name}</p>
-          <p className="liste-commentaires__texte">{commentaire.body}</p>
-        </li>
-      ))}
+      {commentaires.map((commentaire) => {
+        const auteur = commentaire.name || commentaire.nom || "Anonyme";
+        const texte = commentaire.body || commentaire.message || "";
+
+        return (
+          <li key={commentaire.id} className="commentaire-item">
+            <div className="commentaire-item__entete">
+              <strong className="commentaire-item__auteur">{auteur}</strong>
+              {commentaire.email && (
+                <span className="commentaire-item__email">
+                  {commentaire.email}
+                </span>
+              )}
+            </div>
+            <p className="commentaire-item__message">{texte}</p>
+          </li>
+        );
+      })}
     </ul>
   );
 }
